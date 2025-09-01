@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pomodoro Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    #timer {
+      font-size: 48px;
+      margin: 20px 0;
+      color: #e63946;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      margin: 5px;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #start { background: #38b000; color: white; }
+    #pause { background: #f77f00; color: white; }
+    #reset { background: #d62828; color: white; }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    #mode {
+      font-size: 18px;
+      margin-top: 10px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Pomodoro Timer</h1>
+    <div id="timer">25:00</div>
+    <div id="mode">Work Mode</div>
+    <div class="buttons">
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    let workTime = 25 * 60; // 25 minutes
+    let breakTime = 5 * 60; // 5 minutes
+    let timeLeft = workTime;
+    let isWork = true;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById("timer");
+    const modeDisplay = document.getElementById("mode");
+    const startBtn = document.getElementById("start");
+    const pauseBtn = document.getElementById("pause");
+    const resetBtn = document.getElementById("reset");
+
+    // Update Display
+    function updateDisplay() {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      timerDisplay.textContent =
+        `${minutes.toString().padStart(2,"0")}:${seconds.toString().padStart(2,"0")}`;
+    }
+
+    // Start Timer
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          isWork = !isWork;
+          timeLeft = isWork ? workTime : breakTime;
+          modeDisplay.textContent = isWork ? "Work Mode" : "Break Time!";
+          modeDisplay.style.color = isWork ? "#555" : "#38b000";
+          alert(isWork ? "Back to Work!" : "Break Time!");
+          updateDisplay();
+          startTimer(); // auto start next mode
+        }
+      }, 1000);
+    }
+
+    // Pause Timer
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    // Reset Timer
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isWork = true;
+      timeLeft = workTime;
+      modeDisplay.textContent = "Work Mode";
+      modeDisplay.style.color = "#555";
+      updateDisplay();
+    }
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+
+    updateDisplay(); // Initial Display
+  </script>
+</body>
+</html>
